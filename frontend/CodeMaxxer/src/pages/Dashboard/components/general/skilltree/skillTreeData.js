@@ -1,9 +1,6 @@
 import supabase from "@/utils/supabase";
+import { privateApiUrl } from "@/utils/api";
 
-const rawApiBaseUrl = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
-const API_BASE_URL = rawApiBaseUrl.endsWith("/api/v1/private")
-    ? rawApiBaseUrl
-    : `${rawApiBaseUrl}/api/v1/private`;
 export const MOCK_SKILL_TREE_ID = "mock-skill-tree";
 export const EMPTY_PLAN_NODE_ID = "create-plan";
 
@@ -26,7 +23,7 @@ async function getAccessToken() {
 
 async function requestSkillTrees(path, options = {}) {
     const accessToken = await getAccessToken();
-    const response = await fetch(`${API_BASE_URL}${path}`, {
+    const response = await fetch(`${privateApiUrl}${path}`, {
         ...options,
         headers: {
             "Content-Type": "application/json",
@@ -109,7 +106,7 @@ export async function setActiveSkillTree(skillTreeId) {
 
 export async function deleteSkillTree(skillTreeId) {
     const accessToken = await getAccessToken();
-    const response = await fetch(`${API_BASE_URL}/skill-trees/${encodeURIComponent(skillTreeId)}`, {
+    const response = await fetch(`${privateApiUrl}/skill-trees/${encodeURIComponent(skillTreeId)}`, {
         method: "DELETE",
         headers: {
             Authorization: `Bearer ${accessToken}`,

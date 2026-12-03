@@ -4,7 +4,7 @@ import styles from './Quadrant1.module.css'
 
 export default function Quadrant1({ userData }) {
     const answers = useMemo(() => {
-        const quizEvents = userData.quiz_complete?.events || []
+        const quizEvents = userData?.quiz_complete?.events || []
         const { totalRight, totalQuestions } = quizEvents.reduce(
             (acc, e) => {
                 acc.totalRight += e.right_questions

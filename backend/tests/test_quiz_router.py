@@ -236,6 +236,8 @@ class QuizRouterTests(TestCase):
         self.assertEqual(body["questions"][0]["choices"][0], {"id": "A", "label": "Encapsulates reusable logic"})
         self.assertNotIn("isCorrect", body["questions"][0]["choices"][0])
         self.assertNotIn("hint", body["questions"][0])
+        self.assertEqual(body["questions"][-1]["codeTemplate"], "%s")
+        self.assertNotIn("expectedStdout", body["questions"][-1])
         self.assertEqual(len(self.fake_supabase.quizzes), 1)
         self.assertEqual(self.fake_supabase.quizzes[0]["node_id"], "functions")
         self.assertEqual(fake_ai.calls, 1)

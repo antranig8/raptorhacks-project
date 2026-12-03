@@ -1,8 +1,12 @@
 .container {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 16rem;
+    overflow: hidden;
     background: #ffffff;
     border: 1px solid #e5e9f0;
     border-radius: 14px;
-    padding: 1.5rem;
 }
 
 .canvasArea {
@@ -398,12 +402,6 @@
 .placeholderButton:focus {
     outline: none;
     transform: translateY(-1px);
-}
-
-@media (max-width: 1024px) {
-    .container {
-        padding: 1rem;
-    }
 }
 
 @media (max-width: 520px) {

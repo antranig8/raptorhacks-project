@@ -43,17 +43,14 @@ Current private routes include:
 - Server: Uvicorn
 - Validation: Pydantic
 - Auth and storage: Supabase
-- AI provider: Groq - Qwen
+- AI provider: Groq with a configurable model
 - HTTP client: `httpx`
 - JWT verification: `PyJWT`
-- Code execution: `aiopyston`
+- Code execution: Piston API via `httpx`
 
 ## Run Locally
 
-```bash
-pip install -r requirements.txt
-fastapi dev src/main.py
-```
+See the [local development guide](../docs/local-development.md) for the Supabase schema, environment setup, and start commands.
 
 Run the backend tests from the `backend/` directory:
 
@@ -61,7 +58,7 @@ Run the backend tests from the `backend/` directory:
 pytest
 ```
 
-`pytest` now resolves the local `src` package through `backend/pytest.ini`, so it can be run directly from the backend folder without manually setting `PYTHONPATH`.
+`pytest` resolves the local `src` package through `backend/pytest.ini`. The router tests use dummy credentials and replace provider calls.
 
 ## Environment Variables
 
@@ -70,7 +67,8 @@ The backend expects environment variables for:
 - `SUPABASE_URL`
 - `SUPABASE_KEY`
 - `GROQ_API_KEY`
-- `PISTON_API_KEY`
+- `PISTON_API_KEY` for coding-answer execution
+- `GROQ_MODEL` to override the default model
 
 Optional profiling variables:
 

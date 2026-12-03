@@ -327,7 +327,14 @@ export const initSkillWeb = (svgRef, data, width, height, zoom, onNodeClick) => 
     node.append("text").attr("dy", "-0.2em").attr("text-anchor", "middle").text(d => d.data.name).style("font-size", d => d.depth === 0 ? "16px" : "14px").style("font-weight", "600").style("fill", "#fff").style("pointer-events", "none");
     node.append("text").attr("dy", "1.4em").attr("text-anchor", "middle").text(d => `${d.levelData.xpInCurrentLevel} / ${d.levelData.xpRequiredForNextLevel} xp`).style("font-size", "12px").style("fill", "rgba(255,255,255,0.7)").style("pointer-events", "none");
 
+    const initialScale = Math.max(0.2, Math.min(1, (width - 32) / root.dims.w));
+    const initialView = d3.zoomIdentity
+        .translate((width / 2) * (1 - initialScale), (height / 2) * (1 - initialScale))
+        .scale(initialScale);
+    svg.call(zoom.transform, initialView);
+
     const controller = {
+        resetView: () => svg.transition().duration(300).call(zoom.transform, initialView),
         undo: () => {
             if (historyIndex > 0) {
                 historyIndex--;

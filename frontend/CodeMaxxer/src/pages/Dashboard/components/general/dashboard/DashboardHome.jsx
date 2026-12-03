@@ -4,8 +4,7 @@ import Quadrant2 from './Quadrant2'
 import Quadrant4 from './Quadrant4'
 import { useEffect, useState } from 'react'
 import supabase from '@utils/supabase'
-
-const API_BASE_URL = import.meta.env.VITE_API_URL;
+import { privateApiUrl } from '@utils/api'
 
 export default function DashboardHome() {
 
@@ -17,7 +16,7 @@ export default function DashboardHome() {
             try {
                 const { data: { session } } = await supabase.auth.getSession()
 
-                const res = await fetch(`${API_BASE_URL}/api/v1/private/user_stats/`, {
+                const res = await fetch(`${privateApiUrl}/user_stats/`, {
                     method: 'GET',
                     headers: {
                         'Authorization': `Bearer ${session.access_token}`,

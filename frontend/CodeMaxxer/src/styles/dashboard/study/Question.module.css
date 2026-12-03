@@ -142,6 +142,15 @@
     min-height: 0;
 }
 
+.starterCode {
+    margin: 0;
+    padding: 0.65rem;
+    background: #f1f5f9;
+    border-radius: 8px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 .codingTextarea {
     width: 100%;
     min-height: 150px;

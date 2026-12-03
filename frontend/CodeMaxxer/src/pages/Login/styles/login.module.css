@@ -1,18 +1,18 @@
 .loginPage {
-    min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     align-items: center;
     justify-content: center;
     background-color: #fcfdff;
     font-family: inherit;
-    padding: 2rem;
+    padding: clamp(0.75rem, 3vw, 2rem);
 }
 
 .container {
     background-color: #ffffff;
-    padding: 3rem;
+    padding: clamp(1rem, 4vw, 2.5rem);
     width: 100%;
-    max-width: 700px;
+    max-width: 34rem;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -28,7 +28,7 @@
 }
 
 .title {
-    font-size: 2.5rem;
+    font-size: clamp(1.75rem, 5vw, 2.5rem);
     font-weight: 600;
     color: #111;
     margin-bottom: 0.75rem;
@@ -51,7 +51,7 @@
 .form {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: 0.75rem;
 }
 
 .inputGroup {
@@ -118,11 +118,14 @@
 
 .optionsRow {
     display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
     align-items: center;
     justify-content: space-between;
     width: 100%;
     margin-top: 0.25rem;
     margin-bottom: 0.25rem;
+    font-size: 0.875rem;
 }
 
 .rememberMe {
@@ -214,6 +217,7 @@
 
 .toggleRow {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
@@ -286,192 +290,4 @@
 .googleButton:hover {
     background-color: #fafafa;
     border-color: #ccc;
-}
-
-@media screen and (max-width: 1600px) {
-    .loginPage {
-        padding: 0.5rem;
-    }
-
-    .container {
-        padding: 1.5rem;
-        border-radius: 12px;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
-        border: 1px solid #e2e8f0;
-        justify-content: flex-start;
-    }
-
-    .form {
-        gap: 0rem;
-    }
-
-    .socialRow {
-        gap: 0.75rem;
-    }
-
-    .title {
-        font-size: 1.5rem;
-        margin-bottom: 0.6rem;
-    }
-
-    .subtitle {
-        font-size: 0.95rem;
-    }
-
-    .header {
-        margin-bottom: 0.7rem;
-    }
-
-    .inputGroup label {
-        font-size: 0.7rem;
-    }
-
-    .inputGroup input {
-        font-size: 0.7rem;
-        padding: 0.7rem 0.9rem;
-    }
-
-    .loginButton {
-        font-size: 0.7rem;
-        padding: 0.8rem 1.1rem;
-    }
-
-    .divider {
-        margin: 0.25rem 0;
-        font-size: 0.7rem;
-    }
-
-    .socialButton {
-        padding: 0.5rem 0.9rem;
-        font-size: 0.8rem;
-        gap: 0.3rem;
-    }
-
-    .optionsRow,
-    .toggleRow {
-        font-size: 0.7rem;
-    }
-}
-
-@media screen and (max-width: 768px) {
-    .loginPage {
-        padding: 0;
-    }
-
-    .container {
-        padding: 1.5rem;
-        gap: 1.5rem;
-        border-radius: 0;
-        box-shadow: none;
-        border: none;
-        justify-content: center;
-    }
-
-    .form {
-        gap: 1rem;
-    }
-
-    .socialRow {
-        gap: 0.5rem;
-    }
-
-    .title {
-        font-size: 1.5rem;
-        margin-bottom: 0.5rem;
-    }
-
-    .subtitle {
-        font-size: 0.9rem;
-    }
-
-    .header {
-        margin-bottom: 1.5rem;
-    }
-
-    .inputGroup label {
-        font-size: 0.8rem;
-    }
-
-    .inputGroup input {
-        font-size: 0.9rem;
-        padding: 0.6rem 0.8rem;
-    }
-
-    .loginButton {
-        font-size: 0.8rem;
-        padding: 0.7rem 1rem;
-    }
-
-    .divider {
-        margin: 0.75rem 0;
-        font-size: 0.75rem;
-    }
-
-    .socialButton {
-        padding: 0.65rem 0.8rem;
-        font-size: 0.85rem;
-        gap: 0.4rem;
-    }
-
-    .optionsRow,
-    .toggleRow {
-        font-size: 0.75rem;
-    }
-}
-
-@media screen and (max-width: 480px) {
-    .container {
-        padding: 1rem;
-        gap: 0.5rem;
-    }
-
-    .form {
-        gap: 0.3rem;
-    }
-
-    .socialRow {
-        gap: 0.4rem;
-    }
-
-    .title {
-        font-size: 1.3rem;
-    }
-
-    .subtitle {
-        font-size: 0.5rem;
-    }
-
-    .header {
-        margin-bottom: 0.5rem;
-    }
-
-    .divider {
-        margin: 0.5rem 0;
-        font-size: 0.7rem;
-        font-size: 0.6rem;
-    }
-
-    .socialButton {
-        padding: 0.55rem 0.7rem;
-        font-size: 0.5rem;
-    }
-
-    .optionsRow,
-    .toggleRow {
-        font-size: 0.5rem;
-    }
-
-    .inputGroup input {
-        font-size: 0.5rem;
-        padding: 0.5rem 0.7rem;
-    }
-
-    .inputGroup label {
-        font-size: 0.5rem;
-    }
-
-    .loginButton {
-        font-size: 0.85rem;
-        padding: 0.6rem 0.8rem;
-    }
 }

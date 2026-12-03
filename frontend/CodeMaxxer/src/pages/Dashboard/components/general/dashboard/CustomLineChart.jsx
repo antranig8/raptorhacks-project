@@ -63,7 +63,7 @@ export default function CustomLineChart({ title, lines = [], showTimeControls = 
                         width={dimensions.width}
                         height={dimensions.height}
                         theme={VictoryTheme.material}
-                        padding={{ top: 20, bottom: 40, left: 50, right: 30 }}
+                        padding={{ top: 28, bottom: xAxisType === 'seconds' ? 32 : 12, left: 40, right: 18 }}
                         domain={{ y: [0, yMax] }}
                     >
                         {lines.length > 0 && (
@@ -89,6 +89,7 @@ export default function CustomLineChart({ title, lines = [], showTimeControls = 
                         />
                         <VictoryAxis
                             dependentAxis
+                            tickCount={dimensions.height < 220 ? 4 : 6}
                             style={{
                                 axis: { stroke: "transparent" },
                                 grid: { stroke: "#f1f5f9" },

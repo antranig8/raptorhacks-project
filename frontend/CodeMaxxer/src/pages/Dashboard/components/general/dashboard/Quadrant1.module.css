@@ -21,7 +21,7 @@
 
 .stackItem {
     flex: 1;
-    min-height: 350px;
+    min-height: var(--dashboard-chart-height);
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 10px;
@@ -45,6 +45,8 @@
     align-items: center;
     justify-content: center;
     width: 100%;
+    max-width: 28rem;
+    align-self: center;
 }
 
 .legendWrapper {

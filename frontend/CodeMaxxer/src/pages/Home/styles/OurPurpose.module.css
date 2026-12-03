@@ -3,10 +3,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 75vh;
     color: #0f172a;
     margin: 0;
-    padding: 2rem;
+    padding: clamp(2rem, 8vw, 6rem) 1rem;
     box-sizing: border-box;
     border-radius: 1.5rem;
     overflow: hidden;

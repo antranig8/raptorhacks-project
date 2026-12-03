@@ -5,5 +5,8 @@ frontend/.DS_Store
 .idea/
 __pycache__/
 .env
+/supabase/.temp/
+/supabase/.branches/
+/supabase/signing_keys.json
 .vscode/settings.json
 frontend/CodeMaxxer/bun.lock

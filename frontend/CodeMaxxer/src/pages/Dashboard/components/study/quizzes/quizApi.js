@@ -1,9 +1,5 @@
 import supabase from "@utils/supabase";
-
-const rawApiBaseUrl = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
-const API_BASE_URL = rawApiBaseUrl.endsWith("/api/v1/private")
-    ? rawApiBaseUrl
-    : `${rawApiBaseUrl}/api/v1/private`;
+import { privateApiUrl } from "@utils/api";
 
 async function getAccessToken() {
     const { data: { session } } = await supabase.auth.getSession();
@@ -19,7 +15,7 @@ async function requestQuiz(path, options = {}) {
     // Centralize auth + error handling so every quiz request uses the same
     // stateless contract and failure behavior.
     const accessToken = await getAccessToken();
-    const response = await fetch(`${API_BASE_URL}${path}`, {
+    const response = await fetch(`${privateApiUrl}${path}`, {
         ...options,
         headers: {
             "Content-Type": "application/json",
@@ -36,10 +32,11 @@ async function requestQuiz(path, options = {}) {
     return response.json();
 }
 
-export async function fetchQuizByNode({ skillTreeId, nodeId, nodeName = null, skillTreeName = null, forceRegenerate = false }) {
+export async function fetchQuizByNode({ skillTreeId, nodeId, nodeName = null, skillTreeName = null, forceRegenerate = false, signal }) {
     // Fetch-or-create endpoint keyed by the clicked skill tree node.
     return requestQuiz("/quiz/by-node", {
         method: "POST",
+        signal,
         body: JSON.stringify({
             skill_tree_id: skillTreeId,
             node_id: nodeId,
