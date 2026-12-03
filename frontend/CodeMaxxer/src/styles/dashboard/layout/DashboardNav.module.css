@@ -1,25 +1,18 @@
 .sidebar {
-    height: 100vh;
-    width: fit-content;
-    min-width: 180px;
-    max-width: 100%;
-    border-right: 1px solid #e5e9f0;
-    background: #ffffff;
-    padding: 2rem 1.2rem;
     display: flex;
+    flex: 0 0 auto;
     flex-direction: column;
-    gap: 1.8rem;
-    overflow-y: auto;
-    transition: min-width 0.3s ease, padding 0.3s ease;
-    
-    position: absolute;
-    z-index: 50;
-    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+    width: 13.5rem;
+    gap: 1.25rem;
+    padding: 1rem 0.75rem;
+    overflow: auto;
+    border-right: 1px solid #e5e9f0;
+    background: #fff;
 }
 
 .sidebar.docked {
-    min-width: 60px;
-    padding: 2rem 0.5rem;
+    width: 3.75rem;
+    padding-inline: 0.375rem;
     align-items: center;
 }
 
@@ -28,221 +21,164 @@
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    gap: 1rem;
+    gap: 0.5rem;
 }
 
-.sidebar.docked .logoRow {
+.docked .logoRow {
     justify-content: center;
+}
+
+.dockButton,
+.navItem {
+    display: flex;
+    align-items: center;
+    min-height: 2.5rem;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #334155;
+    cursor: pointer;
 }
 
 .dockButton {
-    background: none;
-    border: none;
-    color: #64748b;
-    font-size: 1.2rem;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
+    flex: 0 0 2.5rem;
     justify-content: center;
-    padding: 4px;
-    border-radius: 6px;
-    transition: background-color 0.2s, color 0.2s;
+    padding: 0;
+    font-size: 1.2rem;
 }
 
-.dockButton:hover {
-    background-color: #f1f5f9;
-    color: #0f172a;
+.dockButton:hover,
+.navItem:hover,
+.navItem[aria-current='page'] {
+    background: #eaf1fd;
+    color: #0b306f;
 }
 
 .nav {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-}
-
-.navItem {
-    padding: 0.6rem 0.8rem 0.6rem 0.2rem;
-    border-radius: 10px;
-    text-decoration: none;
-    color: #2f3b4d;
-    font-size: 0.55rem;
-    font-weight: 600;
-    border: none;
-    background: none;
-    width: 100%;
-    text-align: left;
-    cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease, padding 0.3s ease;
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-}
-
-.sidebar.docked .navItem {
-    padding: 0.6rem;
-    justify-content: center;
-    gap: 0;
-}
-
-.sidebar.docked .iconWrapper {
-    margin-right: 0;
-}
-
-.navItem:hover,
-.navItem:focus {
-    background: #f3f7ff;
-    color: #0b1f4a;
-}
-
-button.navItem {
-    border: none;
-    background: none;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    font-family: inherit;
-}
-
-.navItem:hover,
-.navItem:focus {
-    background: #f3f7ff;
-    color: #0b1f4a;
+    gap: 0.75rem;
 }
 
 .sectionGroup {
     display: flex;
     flex-direction: column;
+    gap: 0.125rem;
 }
 
 .sectionTitle {
-    color: #94a3b8;
-    font-size: 0.55rem;
+    margin: 0.25rem 0.5rem;
+    color: #66768b;
+    font-size: 0.6875rem;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    margin-bottom: 0.25rem;
 }
 
-.separator {
-    margin: 0.8rem 0;
-    height: 1px;
-    background: #e5e9f0;
+.navItem {
     width: 100%;
+    gap: 0.625rem;
+    padding: 0.375rem 0.5rem;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    text-align: left;
+}
+
+.docked .navItem {
+    width: 2.5rem;
+    justify-content: center;
+    padding: 0;
 }
 
 .iconWrapper {
     position: relative;
     display: inline-flex;
+    flex: 0 0 1rem;
     align-items: center;
     justify-content: center;
-    margin-right: 0.35rem;
-    width: 1rem;
     height: 1rem;
 }
 
 .icon {
     display: inline-flex;
-    color: #334155;
-    font-size: 0.7rem;
-    height: 1em;
-    align-items: center;
-    justify-content: center;
-    vertical-align: middle;
+    font-size: 1rem;
 }
 
 .notificationDot {
     position: absolute;
-    right: -0.05rem;
-    bottom: -0.05rem;
-    border-radius: 999px;
-    border: 2px solid #ffffff;
+    right: -0.2rem;
+    bottom: -0.2rem;
+    border: 2px solid #fff;
+    border-radius: 50%;
     box-sizing: content-box;
-}
-
-.navItem {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-}
-
-.navItem span {
-    display: inline-flex;
-    align-items: center;
-    white-space: nowrap;
 }
 
 .userSection {
     margin-top: auto;
-    display: flex;
-    flex-direction: column;
-}
-
-.userInfo {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    padding: 0.4rem 0.2rem;
-}
-
-.userName {
-    font-size: 0.65rem;
-    color: #0f172a;
-    font-weight: 700;
-}
-
-.userEmail {
-    font-size: 0.55rem;
-    color: #64748b;
-    font-weight: 500;
-    word-break: break-all;
-}
-
-.userSession {
-    font-size: 0.53rem;
-    color: #94a3b8;
-    font-weight: 500;
-    letter-spacing: 0.01em;
-}
-
-.userInfo {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    width: 100%;
+    padding: 0.75rem 0.5rem 0.25rem;
+    border-top: 1px solid #e5e9f0;
 }
 
 .userDetails {
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    gap: 0.125rem;
+    overflow-wrap: anywhere;
 }
 
-.logoutButton {
-    background: none;
-    border: 1px solid #e2e8f0;
-    padding: 0.4rem 0.6rem;
-    border-radius: 8px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.userName {
+    color: #0f172a;
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.userEmail,
+.userSession {
     color: #64748b;
-    transition: all 0.2s ease;
-    flex-shrink: 0;
-    gap: 0.35rem;
-    font-size: 0.7rem;
-    font-weight: 600;
+    font-size: 0.75rem;
 }
 
-.logoutButton:hover {
-    background: #fee2e2;
-    color: #ef4444;
-    border-color: #fecaca;
-}
+@media (max-width: 40rem) {
+    .sidebar,
+    .sidebar.docked {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #e5e9f0;
+    }
 
-.logoutIcon {
-    font-size: 0.8rem;
-    display: inline-flex;
+    .sidebar {
+        max-height: 55dvh;
+        gap: 0.5rem;
+        padding-block: 0.5rem;
+    }
+
+    .sidebar.docked {
+        flex-direction: row;
+        gap: 0.25rem;
+        padding-block: 0.25rem;
+    }
+
+    .nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.25rem 1rem;
+    }
+
+    .docked .logoRow {
+        width: auto;
+    }
+
+    .docked .nav {
+        display: flex;
+        flex: 1;
+        flex-flow: row wrap;
+        gap: 0.125rem;
+    }
+
+    .docked .sectionGroup {
+        display: contents;
+    }
 }

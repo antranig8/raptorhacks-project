@@ -1,12 +1,12 @@
 .hero {
   display: flex;
+  flex: 1;
   align-items: center;
   justify-content: center;
-  height: 100vh;
   background: #f8fafc;
   color: #0f172a;
   margin: 0;
-  padding: 2rem;
+  padding: clamp(1.25rem, 4vw, 3rem);
   border: 5px solid #f8fafc;
   border-radius: 1.5rem;
   overflow: hidden;
@@ -32,7 +32,9 @@
 }
 
 .title {
-  font-size: 3rem;
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  line-height: 1.12;
+  text-wrap: balance;
   font-weight: 800;
   letter-spacing: 0.02em;
   margin: 0;
@@ -92,10 +94,4 @@
   opacity: 1;
   transform: translateY(0);
   transition: opacity 0.5s ease, transform 0.5s ease;
-}
-
-@media screen and (max-width: 480px) {
-  .title {
-    font-size: 2rem;
-  }
 }

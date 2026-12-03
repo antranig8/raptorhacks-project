@@ -383,18 +383,13 @@ export default function SkillTree() {
         }
     };
 
-    const handleReset = () => {
-        if (zoomRef.current && svgRef.current) {
-            const transform = d3.zoomIdentity;
-            d3.select(svgRef.current).transition().duration(750).call(zoomRef.current.transform, transform);
-        }
-    };
+    const handleReset = () => apiRef.current?.resetView();
 
     const handleUndo = () => apiRef.current?.undo();
     const handleRedo = () => apiRef.current?.redo();
 
     return (
-        <section className={styles.container} style={{ width: "100%", height: "calc(100vh - 100px)", overflow: "hidden", display: "flex", flexDirection: "column", padding: 0 }}>
+        <section className={styles.container}>
             <SkillTreeHeader
                 onZoomIn={handleZoomIn}
                 onZoomOut={handleZoomOut}

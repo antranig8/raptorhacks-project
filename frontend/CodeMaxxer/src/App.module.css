@@ -6,14 +6,19 @@
     overflow: hidden;
 }
 
+.homeIntro {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+}
+
 .homePageContent {
-    margin: 0 50px;
+    margin-inline: clamp(0.75rem, 3vw, 3.125rem);
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
     flex: 1;
     min-height: 0;
-    overflow-y: none;
     -webkit-overflow-scrolling: touch;
 }
 
@@ -22,10 +27,4 @@
     color: #65728b;
     text-align: center;
     margin-top: 0.5rem;
-}
-
-@media screen and (max-width: 480px) {
-    .homePageContent {
-        margin: 0;
-    }
 }

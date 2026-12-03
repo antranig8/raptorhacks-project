@@ -4,7 +4,6 @@
     border-radius: 8px;
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
     height: 100%;
-    max-height: calc(100vh - 110px);
     overflow: hidden;
 }
 
@@ -52,7 +51,7 @@
 }
 
 
-@media (max-width: 1024px) {
+@container dashboard (max-width: 54rem) {
 
     .container,
     .rightCol {
@@ -62,7 +61,7 @@
 }
 
 /* On narrow screens, show only one column based on the mode class applied to .fullCol */
-@media (max-width: 1024px) {
+@container dashboard (max-width: 54rem) {
     .fullCol.editorMode>.leftCol {
         display: block;
     }
@@ -129,7 +128,7 @@
 }
 
 /* For desktop screens, display as two columns so the editor remains reachable. */
-@media (min-width: 1025px) {
+@container dashboard (width > 54rem) {
     .fullCol {
         display: flex;
         gap: 0.85rem;

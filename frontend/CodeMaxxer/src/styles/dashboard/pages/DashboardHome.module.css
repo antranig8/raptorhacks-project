@@ -1,22 +1,14 @@
 .container {
-    background: #ffffff;
-    border: 1px solid #e5e9f0;
-    border-radius: 14px;
-    padding: 1.5rem;
-    min-height: 100%;
-    height: auto;
-    display: flex;
-    flex-direction: column;
-    overflow-y: auto;
+    --dashboard-chart-height: clamp(13rem, 34dvh, 21rem);
+    width: 100%;
+    max-width: 100rem;
+    margin-inline: auto;
 }
 
 .grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto auto;
-    gap: 1rem;
-    height: auto;
-    flex: 1;
+    gap: clamp(0.625rem, 2cqi, 1rem);
 }
 
 .fullWidthItem {
@@ -24,31 +16,8 @@
     min-width: 0;
 }
 
-/* Scope headings and paragraphs to the container to avoid global element selectors */
-.container h1 {
-    margin: 0 0 0.75rem;
-    font-size: 1.25rem;
-}
-
-.container p {
-    margin: 0;
-    color: #475569;
-}
-
-
-@media (max-width: 1200px) {
-
-    .container {
-        padding: 1rem;
-        overflow-y: auto;
-    }
-
+@container dashboard (max-width: 46rem) {
     .grid {
-        display: flex;
-        flex-direction: column;
-        gap: 1rem;
-        height: auto;
-        width: 100%;
-        min-height: min-content;
+        grid-template-columns: minmax(0, 1fr);
     }
 }

@@ -46,10 +46,11 @@ const navSections = [
 ]
 
 const QUIZ_PROGRESS_STORAGE_KEY = "quiz-progress-in-flight"
+const COMPACT_NAV = '(max-width: 40rem)'
 
 export default function DashboardNav() {
     const [user, setUser] = useState(null)
-    const [isDocked, setIsDocked] = useState(false)
+    const [isDocked, setIsDocked] = useState(() => window.matchMedia(COMPACT_NAV).matches)
     const location = useLocation()
     const navigate = useNavigate()
 
@@ -70,7 +71,7 @@ export default function DashboardNav() {
             }
         }
 
-        setIsDocked(true)
+        if (window.matchMedia(COMPACT_NAV).matches) setIsDocked(true)
     }
 
     const handleLogout = async () => {
@@ -106,17 +107,20 @@ export default function DashboardNav() {
                     onClick={() => setIsDocked(!isDocked)}
                     className={styles.dockButton}
                     title={isDocked ? "Expand Sidebar" : "Collapse Sidebar"}
+                    aria-expanded={!isDocked}
+                    aria-controls="dashboard-nav"
+                    type="button"
                 >
                     {isDocked ? <CgDockRight /> : <CgDockLeft />}
                 </button>
             </div>
-            <nav className={styles.nav}>
+            <nav id="dashboard-nav" className={styles.nav} aria-label="Dashboard navigation">
                 {navSections.map((section) => (
                     <div key={section.title} className={styles.sectionGroup}>
                         {!isDocked && <div className={styles.sectionTitle}>{section.title}</div>}
                         {section.items.map((item) => (
                             item.isLogout ? (
-                                <button key={item.label} onClick={handleLogout} className={styles.navItem} type="button">
+                                <button key={item.label} onClick={handleLogout} className={styles.navItem} aria-label={item.label} type="button">
                                     <span className={styles.iconWrapper}>
                                         <span className={styles.icon}>{item.icon}</span>
                                     </span>
@@ -128,6 +132,8 @@ export default function DashboardNav() {
                                     to={item.route}
                                     className={styles.navItem}
                                     title={isDocked ? item.label : ''}
+                                    aria-label={item.label}
+                                    aria-current={item.route === location.pathname ? 'page' : undefined}
                                     onClick={(event) => handleNavClick(event, item)}
                                 >
                                     <span className={styles.iconWrapper}>
@@ -151,26 +157,17 @@ export default function DashboardNav() {
                 ))}
             </nav>
 
-            <div className={styles.userSection}>
-                <div className={styles.separator} />
-                {!isDocked && (
-                    user ? (
-                        <div className={styles.userInfo}>
-                            <div className={styles.userDetails}>
-                                {user.user_metadata?.full_name && (
-                                    <span className={styles.userName}>{user.user_metadata.full_name}</span>
-                                )}
-                                <span className={styles.userEmail}>{user.email}</span>
-                                <span className={styles.userSession}>{formatTimestamp(user.last_sign_in_at || user.created_at)}</span>
-                            </div>
-                        </div>
-                    ) : (
-                        <div className={styles.userInfo}>
-                            <span className={styles.userEmail}>Not logged in</span>
-                        </div>
-                    )
-                )}
-            </div>
+            {!isDocked && user && (
+                <div className={styles.userSection}>
+                    <div className={styles.userDetails}>
+                        {user.user_metadata?.full_name && (
+                            <span className={styles.userName}>{user.user_metadata.full_name}</span>
+                        )}
+                        <span className={styles.userEmail}>{user.email}</span>
+                        <span className={styles.userSession}>{formatTimestamp(user.last_sign_in_at || user.created_at)}</span>
+                    </div>
+                </div>
+            )}
         </aside>
     )
 }

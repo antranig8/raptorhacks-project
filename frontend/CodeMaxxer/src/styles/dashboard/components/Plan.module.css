@@ -413,7 +413,7 @@
     color: #b91c1c;
 }
 
-@media (max-width: 1080px) {
+@container dashboard (max-width: 54rem) {
 
     .hero,
     .layout {
