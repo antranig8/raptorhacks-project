@@ -17,10 +17,7 @@ Current app areas:
 
 ## Run Locally
 
-```bash
-npm install
-npm run dev
-```
+See the [local development guide](../../docs/local-development.md) for prerequisites, environment setup, and start commands.
 
 Other scripts:
 
@@ -36,7 +33,7 @@ The frontend expects:
 - `VITE_SUPABASE_PUB_KEY`
 - `VITE_API_URL`
 
-`VITE_API_URL` can point either to the backend root, such as `http://127.0.0.1:8000`, or to `/api/v1/private`; quiz and skill-tree API helpers normalize both forms.
+`VITE_API_URL` defaults to `http://127.0.0.1:8000`. The dashboard, quiz, and skill-tree requests accept either the backend root or the full private API path.
 
 ## Notes
 
