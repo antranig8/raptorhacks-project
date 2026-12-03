@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from groq import RateLimitError
 from pydantic import ValidationError
 from postgrest import APIError as PostgrestAPIError
 
@@ -139,7 +140,6 @@ def _sanitize_raw_ai_response(raw_text: str) -> str:
 def _parse_quiz_definition(raw_text: str) -> QuizDefinition:
     cleaned_text = _sanitize_raw_ai_response(raw_text.strip())
 
-    print(cleaned_text)
 
     # Models sometimes wrap valid JSON in ```json fences. Strip those first
     # so quiz generation can still succeed without weakening schema checks.
@@ -542,11 +542,16 @@ async def _generate_quiz_definition(
             if requested_language is not None:
                 definition = _ensure_requested_language(definition, requested_language)
             return definition
+        except RateLimitError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="The AI provider is rate limiting quiz generation. Wait briefly, then try again.",
+            ) from exc
         except ValueError as exc:
             last_error = exc
             continue
         except Exception as exc:
-            raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=f"AI provider request failed: {exc}") from exc
+            raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="AI quiz generation failed. Try again shortly.") from exc
 
     raise HTTPException(
         status_code=status.HTTP_502_BAD_GATEWAY,
@@ -555,8 +560,7 @@ async def _generate_quiz_definition(
 
 
 def _sanitize_question(question: QuizQuestion) -> ClientQuizQuestion:
-    # Strip answer keys and execution-only fields before returning quiz data
-    # to the frontend. Grading always happens server-side against the saved quiz.
+    # Send the starter template while keeping the expected output and answer key server-side.
     return ClientQuizQuestion(
         type=question.type,
         prompt=question.prompt,
@@ -564,6 +568,7 @@ def _sanitize_question(question: QuizQuestion) -> ClientQuizQuestion:
         choices=[ClientQuizChoice(id=choice.id, label=choice.label) for choice in question.choices],
         userGuidance=question.userGuidance,
         language=question.language,
+        codeTemplate=question.codeTemplate if question.type == "Coding" else None,
     )
 
 
@@ -710,11 +715,12 @@ async def _evaluate_answer(request: QuizAnswerRequest, current_user: User) -> Qu
         if not question.language or not question.codeTemplate:
             raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Coding question is missing execution metadata.")
 
-        output = await piston.test_code(question.language, question.codeTemplate % request.answer)
+        code = question.codeTemplate.replace("%s", request.answer, 1)
+        output = await piston.test_code(question.language, code)
         compile_error = output.compile_stage.output if output.compile_stage and output.compile_stage.code not in (None, 0) else None
         run_error = output.run_stage.output if output.run_stage and output.run_stage.code not in (None, 0) else None
         if output.error:
-            return QuizAnswerResult(question_index=request.question_index, correct=False, error=str(output.error))
+            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=output.error)
         if compile_error:
             return QuizAnswerResult(question_index=request.question_index, correct=False, error=compile_error)
         if run_error:

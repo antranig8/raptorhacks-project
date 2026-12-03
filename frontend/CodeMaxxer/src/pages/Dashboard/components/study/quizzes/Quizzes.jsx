@@ -82,7 +82,7 @@ export default function Quizzes() {
             return;
         }
 
-        let isCancelled = false;
+        const controller = new AbortController();
 
         const loadQuiz = async () => {
             setLoading(true);
@@ -94,16 +94,17 @@ export default function Quizzes() {
                     nodeId,
                     nodeName,
                     skillTreeName,
+                    signal: controller.signal,
                 });
-                if (!isCancelled) {
+                if (!controller.signal.aborted) {
                     setQuiz(nextQuiz);
                 }
             } catch (requestError) {
-                if (!isCancelled) {
+                if (!controller.signal.aborted) {
                     setError(requestError.message || "Failed to load quiz.");
                 }
             } finally {
-                if (!isCancelled) {
+                if (!controller.signal.aborted) {
                     setLoading(false);
                 }
             }
@@ -112,7 +113,7 @@ export default function Quizzes() {
         loadQuiz();
 
         return () => {
-            isCancelled = true;
+            controller.abort();
         };
     }, [hasNodeLinkedContext, skillTreeId, nodeId, nodeName, skillTreeName]);
 
@@ -242,7 +243,7 @@ export default function Quizzes() {
             return;
         }
 
-        if (!quiz) {
+        if (!quiz || isSubmitting) {
             return;
         }
 
@@ -431,6 +432,7 @@ export default function Quizzes() {
                                     allowHints={Boolean(quiz?.allow_hints)}
                                     hint={hints[currentIdx] || ""}
                                     isHintLoading={hintLoadingIndex === currentIdx}
+                                    isSubmitting={isSubmitting}
                                     isValidating={validatingIndex === currentIdx}
                                     isMockMode={isMockMode}
                                     isFirst={currentIdx === 0}
@@ -446,6 +448,7 @@ export default function Quizzes() {
                             {isSubmitting && (
                                 <p className={styles.placeholderText}>Submitting quiz...</p>
                             )}
+                            {error && <p role="alert" className={styles.placeholderText}>{error}</p>}
                         </>
                     ) : (
                         <div className={styles.placeholder}>

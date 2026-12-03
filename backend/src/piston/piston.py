@@ -1,143 +1,62 @@
-from pyston import PystonClient, File
-from pyston.exceptions import TooManyRequests
-from pydantic import BaseModel
-from typing import Any, Optional
 import asyncio
 import os
 
-PISTON_API_KEY = os.getenv("PISTON_API_KEY")
+import httpx
+from pydantic import BaseModel, Field
+
+PISTON_EXECUTE_URL = "https://emkc.org/api/v2/piston/execute/"
 
 
 class PistonStage(BaseModel):
-    stdout: Optional[str]
-    stdrr: Optional[str]
-    output: Optional[str]
-    code: Optional[int]
-    signal: Any
+    stdout: str | None = None
+    stdrr: str | None = Field(default=None, validation_alias="stderr")
+    output: str | None = None
+    code: int | None = None
+    signal: str | None = None
+
 
 class PistonOutput(BaseModel):
-    error: Any = None
-    run_stage: Optional[PistonStage]
+    error: str | None = None
+    run_stage: PistonStage | None = Field(default=None, validation_alias="run")
     language: str
-    compile_stage: Optional[PistonStage]
+    compile_stage: PistonStage | None = Field(default=None, validation_alias="compile")
 
-mock_output = {
-  "raw_json": {
-    "language": "python",
-    "version": "3.10.0",
-    "run": {
-      "signal": None,
-      "stdout": "test\n",
-      "stderr": "",
-      "code": 0,
-      "output": "test\n",
-      "memory": 5652000,
-      "message": None,
-      "status": None,
-      "cpu_time": 29,
-      "wall_time": 48
-    }
-  },
-  "langauge": "python",
-  "version": "3.10.0",
-  "run_stage": {
-    "stdout": "test\n",
-    "stderr": None,
-    "output": "test\n",
-    "code": 0,
-    "signal": None
-  },
-  "compile_stage": None
-}
 
-class PistonWrapper():
-    client: PystonClient = None
-
-    def __init__(self, rate_limit_delay=0.2):
-        self.client = None
-        self.queue = asyncio.Queue()
-        self.rate_limit_delay = rate_limit_delay
-        self._workers = []
-        pass
-
-    async def _worker_loop(self):
-        while True:
-            # Background worker used to serialize queued executions if this
-            # wrapper is expanded to use the queue-driven path.
-            language, code, future = await self.queue.get()
-            
-            try:
-                result = await self._execute_request(language, code)
-                future.set_result(result)
-            except Exception as e:
-                future.set_exception(e)
-            finally:
-                self.queue.task_done()
-                await asyncio.sleep(self.rate_limit_delay)
-    
-    async def _execute_request(self, language: str, code: str) -> PistonOutput:
-        if self.client == None:
-            return PistonOutput(error="Client not initialized", language=language)
-        try:
-            output = await self.client.execute(language, [File(code)])
-        except TooManyRequests as e:
-            return PistonOutput(error="Rate limit", language=language)
-
-        # Mirror the Pyston response into the app's stable schema so the quiz
-        # router can handle compile/run output consistently.
-        piston_lang = output.language
-
-        piston_run_stage = output.run_stage
-        run_stage = None
-        if piston_run_stage is not None:
-            piston_run_stage = output.run_stage.__dict__
-            run_stage = PistonStage(**piston_run_stage)
-
-        piston_compile_stage = output.compile_stage
-        compile_stage = None
-        if piston_compile_stage is not None:
-            piston_compile_stage = output.compile_stage.__dict__
-            compile_stage = PistonStage(**piston_compile_stage)
-
-        return PistonOutput(error=None,language=piston_lang, run_stage=run_stage, compile_stage=compile_stage)
+class PistonWrapper:
+    client: httpx.AsyncClient | None = None
 
     async def initialize(self):
-        self.client = PystonClient(api_key=PISTON_API_KEY)
-        worker = asyncio.create_task(self._worker_loop())
-        self._workers.append(worker)
+        if api_key := os.getenv("PISTON_API_KEY"):
+            self.client = httpx.AsyncClient(headers={"Authorization": api_key}, timeout=20.0)
 
     async def cleanup(self):
-        for worker in self._workers:
-            worker.cancel()
-        
-        if self._workers:
-            await asyncio.gather(*self._workers, return_exceptions=True)
-            
-        await self.client.close_session()
+        if self.client is not None:
+            await self.client.aclose()
+            self.client = None
 
     async def test_code(self, language: str, code: str) -> PistonOutput:
-        # Direct execution path currently used by quiz answer validation.
-        if self.client == None:
-            return PistonOutput(error="Client not initialized", language=language)
+        if self.client is None:
+            return PistonOutput(error="Code execution requires a configured Piston API key.", language=language)
+
+        payload = {
+            "language": language,
+            "version": "*",
+            "files": [{"name": "", "content": code}],
+        }
         try:
-            output = await self.client.execute(language, [File(code)])
-        except TooManyRequests as e:
-            return PistonOutput(error="Rate limit", language=language)
+            response = await self.client.post(PISTON_EXECUTE_URL, json=payload)
+            if response.status_code == 429:
+                # The hosted service spaces executions 200 ms apart.
+                await asyncio.sleep(0.25)
+                response = await self.client.post(PISTON_EXECUTE_URL, json=payload)
+            if response.status_code == 429:
+                return PistonOutput(error="Code execution is rate limited. Try again shortly.", language=language)
+            if response.status_code == 400:
+                return PistonOutput(error=response.json().get("message") or "Piston rejected the request.", language=language)
+            response.raise_for_status()
+            return PistonOutput.model_validate(response.json())
+        except (httpx.HTTPError, ValueError):
+            return PistonOutput(error="Code execution is unavailable. Check the Piston configuration and try again.", language=language)
 
-        piston_lang = output.langauge
 
-        piston_run_stage = output.run_stage
-        run_stage = None
-        if piston_run_stage is not None:
-            piston_run_stage = output.run_stage.__dict__
-            run_stage = PistonStage(**piston_run_stage)
-
-        piston_compile_stage = output.compile_stage
-        compile_stage = None
-        if piston_compile_stage is not None:
-            piston_compile_stage = output.compile_stage.__dict__
-            compile_stage = PistonStage(**piston_compile_stage)
-
-        return PistonOutput(error=None,language=piston_lang, run_stage=run_stage, compile_stage=compile_stage)
-    
 piston = PistonWrapper()

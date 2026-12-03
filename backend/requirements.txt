@@ -8,6 +8,5 @@ supabase
 python-multipart
 certifi
 httpx
-aiopyston
 pytest
 pyinstrument

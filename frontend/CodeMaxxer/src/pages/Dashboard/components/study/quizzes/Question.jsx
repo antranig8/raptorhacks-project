@@ -8,11 +8,13 @@ export default function Question({
     choices = [],
     answerHint = "",
     userGuidance = "",
+    codeTemplate = null,
     initialAnswer = null,
     validationResult = null,
     allowHints = false,
     hint = "",
     isValidating = false,
+    isSubmitting = false,
     isHintLoading = false,
     isMockMode = false,
     onValidate,
@@ -27,7 +29,7 @@ export default function Question({
 }) {
     const [selectedId, setSelectedId] = useState(typeof initialAnswer === "string" && type !== "Coding" ? initialAnswer : null);
     const [selectedIds, setSelectedIds] = useState(Array.isArray(initialAnswer) ? initialAnswer : []);
-    const [codeAnswer, setCodeAnswer] = useState(typeof initialAnswer === "string" && type === "Coding" ? initialAnswer : (userGuidance || ""));
+    const [codeAnswer, setCodeAnswer] = useState(typeof initialAnswer === "string" ? initialAnswer : "");
     const isMultiChoice = type === "Multiple" || type === "SelectAll";
     const hasBackendValidation = Boolean(validationResult);
     const isSubmitted = isMockMode
@@ -195,6 +197,10 @@ export default function Question({
 
     const renderCoding = () => (
         <div className={styles.codingContainer}>
+            {userGuidance && <p className={styles.reasoning}>{userGuidance}</p>}
+            {codeTemplate && codeTemplate !== "%s" && (
+                <pre className={styles.starterCode}><code>{codeTemplate.replace("%s", "<your code>")}</code></pre>
+            )}
             <textarea
                 className={styles.codingTextarea}
                 placeholder="Enter your code or pseudocode here..."
@@ -266,7 +272,7 @@ export default function Question({
                         <button
                             className={styles.submitBtn}
                             onClick={onSubmit}
-                            disabled={!isSubmitted && !isSkippable}
+                            disabled={isValidating || isSubmitting || (!isSubmitted && !isSkippable)}
                         >
                             Submit
                         </button>
@@ -274,7 +280,7 @@ export default function Question({
                         <button
                             className={styles.nextBtn}
                             onClick={onNext}
-                            disabled={!isSubmitted && !isSkippable}
+                            disabled={isValidating || (!isSubmitted && !isSkippable)}
                         >
                             Next
                         </button>

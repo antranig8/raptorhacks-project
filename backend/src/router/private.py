@@ -17,8 +17,10 @@ from . import user_stats
 async def lifespan(route: APIRouter):
     # Start and stop the shared Piston client with this router
     await piston.initialize()
-    yield
-    await piston.cleanup()
+    try:
+        yield
+    finally:
+        await piston.cleanup()
 
 
 router = APIRouter(lifespan=lifespan)

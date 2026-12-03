@@ -47,6 +47,7 @@ class ClientQuizQuestion(BaseModel):
     choices: list[ClientQuizChoice] = Field(default_factory=list)
     userGuidance: Optional[str] = None
     language: Optional[str] = None
+    codeTemplate: Optional[str] = None
 
 
 class QuizResponse(BaseModel):
