@@ -1,9 +1,13 @@
 from typing import Optional
+import os
 
 from .base import AIPlatform
 from groq import Groq
 from ..schemas.ai import UsageInfo
 import re
+
+
+DEFAULT_GROQ_MODEL = "qwen/qwen3.8-27b"
 
 
 def _clean_llm_json(raw_output: str):
@@ -16,12 +20,12 @@ def _clean_llm_json(raw_output: str):
 # creating groq class
 class GroqAI(AIPlatform):
     #constructor
-    def __init__(self, api_key: str, system_prompt:str = None, model:str = "qwen/qwen3-32b"):
+    def __init__(self, api_key: str, system_prompt: str | None = None, model: str | None = None):
         self.client = Groq(api_key=api_key)
         self.system_prompt = system_prompt
-        # qwen is the first model used
-        # qwen3-32b is also available for usage
-        self.model = model
+        self.model = model or os.getenv("GROQ_MODEL") or DEFAULT_GROQ_MODEL
+        # Preserve the existing output budgets for the default Qwen model.
+        self.completion_options = {"reasoning_effort": "none"} if self.model == DEFAULT_GROQ_MODEL else {}
 
     # chat that sends a prompt and returns a text response
     def chat(self, prompt: str,
@@ -45,6 +49,7 @@ class GroqAI(AIPlatform):
             messages=messages,
             temperature=temperature,
             max_completion_tokens=max_tokens,
+            **self.completion_options,
         )
 
         return _clean_llm_json(response.choices[0].message.content)
@@ -65,6 +70,7 @@ class GroqAI(AIPlatform):
             messages=messages,
             temperature=temperature,
             max_completion_tokens=max_tokens,
+            **self.completion_options,
         )
 
         usage = None
